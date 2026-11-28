@@ -2604,15 +2604,21 @@ function ratioStatus(metric: string, value: number): "good" | "warn" | "bad" {
   const rules: Record<string, { good: [number, number]; warn: [number, number] }> = {
     current_ratio: { good: [2, 999], warn: [1, 2] },
     quick_ratio: { good: [1, 999], warn: [0.75, 1] },
+    cash_ratio: { good: [0.5, 999], warn: [0.2, 0.5] },
     gross_profit_margin_pct: { good: [40, 999], warn: [25, 40] },
     ebitda_margin_pct: { good: [20, 999], warn: [10, 20] },
     net_profit_margin_pct: { good: [15, 999], warn: [5, 15] },
+    return_on_assets_pct: { good: [10, 999], warn: [5, 10] },
     return_on_equity_pct: { good: [15, 999], warn: [8, 15] },
     return_on_capital_employed_pct: { good: [15, 999], warn: [8, 15] },
     interest_coverage_ratio: { good: [3, 999], warn: [1.5, 3] },
     debt_equity_ratio: { good: [0, 1], warn: [1, 2] },
+    debt_to_assets_ratio: { good: [0, 0.4], warn: [0.4, 0.6] },
+    asset_turnover_ratio: { good: [1, 999], warn: [0.5, 1] },
     receivables_days: { good: [0, 30], warn: [30, 60] },
     payables_days: { good: [30, 60], warn: [60, 90] },
+    operating_cash_flow_ratio: { good: [1, 999], warn: [0.5, 1] },
+    free_cash_flow: { good: [0, 999], warn: [-50, 0] },
   };
   const rule = rules[metric];
   if (!rule) return "good";
@@ -2653,7 +2659,7 @@ function FinancialRatiosTab({ ratios: ratiosProp }: { ratios?: RatioData }) {
       rows: [
         { label: "Current Ratio (CA / CL)", value: ratios.current_ratio, benchmark: "> 2.0 comfortable", metric: "current_ratio" },
         { label: "Quick Ratio ((CA - Inventory) / CL)", value: ratios.quick_ratio, benchmark: "> 1.0 good", metric: "quick_ratio" },
-        { label: "Cash Ratio (Cash / CL)", value: ratios.cash_ratio, benchmark: "> 0.5 safe", metric: "quick_ratio" },
+        { label: "Cash Ratio (Cash / CL)", value: ratios.cash_ratio, benchmark: "> 0.5 safe", metric: "cash_ratio" },
       ],
     },
     {
@@ -2662,7 +2668,7 @@ function FinancialRatiosTab({ ratios: ratiosProp }: { ratios?: RatioData }) {
         { label: "Gross Profit Margin", value: ratios.gross_profit_margin_pct, benchmark: "> 40% for IT firms", metric: "gross_profit_margin_pct", unit: "%" },
         { label: "EBITDA Margin", value: ratios.ebitda_margin_pct, benchmark: "> 20% healthy", metric: "ebitda_margin_pct", unit: "%" },
         { label: "Net Profit Margin (PAT / Revenue)", value: ratios.net_profit_margin_pct, benchmark: "> 15% excellent", metric: "net_profit_margin_pct", unit: "%" },
-        { label: "Return on Assets (PAT / Assets)", value: ratios.return_on_assets_pct, benchmark: "> 10% good", metric: "return_on_equity_pct", unit: "%" },
+        { label: "Return on Assets (PAT / Assets)", value: ratios.return_on_assets_pct, benchmark: "> 10% good", metric: "return_on_assets_pct", unit: "%" },
         { label: "Return on Equity (PAT / Equity)", value: ratios.return_on_equity_pct, benchmark: "> 15% benchmark", metric: "return_on_equity_pct", unit: "%" },
         { label: "ROCE (EBIT / Capital Employed)", value: ratios.return_on_capital_employed_pct, benchmark: "> 15% healthy", metric: "return_on_capital_employed_pct", unit: "%" },
       ],
@@ -2671,14 +2677,14 @@ function FinancialRatiosTab({ ratios: ratiosProp }: { ratios?: RatioData }) {
       title: "Solvency / Leverage Ratios",
       rows: [
         { label: "Debt-Equity Ratio (Total Debt / Equity)", value: ratios.debt_equity_ratio, benchmark: "< 1.0 comfortable", metric: "debt_equity_ratio" },
-        { label: "Debt to Assets Ratio", value: ratios.debt_to_assets_ratio, benchmark: "< 0.5 good", metric: "debt_equity_ratio" },
+        { label: "Debt to Assets Ratio", value: ratios.debt_to_assets_ratio, benchmark: "< 0.5 good", metric: "debt_to_assets_ratio" },
         { label: "Interest Coverage Ratio (EBIT / Interest)", value: ratios.interest_coverage_ratio, benchmark: "> 3× safe zone", metric: "interest_coverage_ratio" },
       ],
     },
     {
       title: "Efficiency / Activity Ratios",
       rows: [
-        { label: "Asset Turnover Ratio", value: ratios.asset_turnover_ratio, benchmark: "> 1× efficient", metric: "gross_profit_margin_pct" },
+        { label: "Asset Turnover Ratio", value: ratios.asset_turnover_ratio, benchmark: "> 1× efficient", metric: "asset_turnover_ratio" },
         { label: "Debtors / Receivables Days (DSO)", value: ratios.receivables_days, benchmark: "< 30 days ideal", metric: "receivables_days", unit: " days" },
         { label: "Payables Days (DPO)", value: ratios.payables_days, benchmark: "30–60 days normal", metric: "payables_days", unit: " days" },
       ],
@@ -2686,8 +2692,8 @@ function FinancialRatiosTab({ ratios: ratiosProp }: { ratios?: RatioData }) {
     {
       title: "Cash Flow Ratios",
       rows: [
-        { label: "Operating Cash Flow Ratio (OCF / CL)", value: ratios.operating_cash_flow_ratio, benchmark: "> 1.0 strong", metric: "current_ratio" },
-        { label: "Free Cash Flow (₹)", value: ratios.free_cash_flow / 100000, benchmark: "Positive = self-funding", metric: "gross_profit_margin_pct", unit: "L" },
+        { label: "Operating Cash Flow Ratio (OCF / CL)", value: ratios.operating_cash_flow_ratio, benchmark: "> 1.0 strong", metric: "operating_cash_flow_ratio" },
+        { label: "Free Cash Flow (₹)", value: ratios.free_cash_flow / 100000, benchmark: "Positive = self-funding", metric: "free_cash_flow", unit: "L" },
       ],
     },
   ];
@@ -2726,6 +2732,37 @@ function FinancialRatiosTab({ ratios: ratiosProp }: { ratios?: RatioData }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // TAB 6: CARO 2020 CHECKLIST
 // ─────────────────────────────────────────────────────────────────────────────
+
+// All 27 standard CARO 2020 clauses — auto-shown when no prop is passed
+const DEFAULT_CARO_CLAUSES: CARO2020ClauseUI[] = [
+  { clause_no: "3(i)(a)",   clause_title: "Title Deeds of Immovable Properties",          question: "Whether the company holds title deeds of all immovable properties in its own name? If not, provide details.", response: "pending", ca_action_required: true  },
+  { clause_no: "3(i)(b)",   clause_title: "Revaluation of PPE / Intangibles",             question: "Whether PPE or intangible assets were revalued during the year? If yes, state basis and disclose impact on P&L.", response: "pending", ca_action_required: false },
+  { clause_no: "3(i)(c)",   clause_title: "Benami Property Proceedings",                   question: "Whether any proceedings are initiated or pending under Benami Transactions (Prohibition) Act 1988?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(ii)(a)",  clause_title: "Physical Verification of Inventory",            question: "Whether physical verification of inventories was conducted at reasonable intervals by management? Discrepancies reported?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(ii)(b)",  clause_title: "Working Capital Limits > ₹5 Crore",            question: "Whether the company has been sanctioned working capital limits in excess of ₹5 crore from banks or financial institutions?", response: "pending", ca_action_required: false },
+  { clause_no: "3(iii)",    clause_title: "Investments, Guarantees & Loans u/s 185–186",  question: "Whether loans/advances/guarantees/securities given comply with Sec 185 and Sec 186 of Companies Act 2013? Rate of interest, security?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(iv)",     clause_title: "Compliance with Sec 185 & 186",                question: "In respect of investments made, guarantees given, loans/securities provided — are provisions of Sec 185 & 186 complied with?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(v)",      clause_title: "Deposits from Public",                          question: "Has the company accepted deposits from public under Sec 73–76 of Companies Act 2013? If yes, compliance with RBI directions?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(vi)",     clause_title: "Cost Records u/s 148(1)",                      question: "Has the Central Government prescribed maintenance of cost records for any goods/services of the company? Are such accounts maintained?", response: "pending", ca_action_required: false },
+  { clause_no: "3(vii)(a)", clause_title: "Statutory Dues — Regular Deposit",             question: "Is the company regular in depositing undisputed statutory dues: TDS, TCS, PF, ESIC, GST, Income Tax, Customs Duty with appropriate authorities?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(vii)(b)", clause_title: "Disputed Statutory Dues",                      question: "Are there any dues of Income Tax, Sales Tax, GST, Customs, Excise not deposited due to disputes? List amount and forum.", response: "pending", ca_action_required: true  },
+  { clause_no: "3(viii)",   clause_title: "Unrecorded Transactions — IT Survey/Search",   question: "Whether any transactions not recorded in books have been surrendered / disclosed as income in IT assessments? If so, is tax paid?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(ix)(a)",  clause_title: "Default in Repayment of Loans",                question: "Has the company defaulted in repayment of loans or borrowings to banks, FIs or government? Name the lender, amount and period of default.", response: "pending", ca_action_required: true  },
+  { clause_no: "3(ix)(b)",  clause_title: "Wilful Defaulter Declaration",                 question: "Has the company been declared a wilful defaulter by any bank or financial institution or any other lender?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(ix)(c)",  clause_title: "Term Loans Applied for Stated Purpose",        question: "Whether term loans were applied for the purpose for which they were raised? If not, disclose the amount and purpose for which applied.", response: "pending", ca_action_required: false },
+  { clause_no: "3(ix)(d)",  clause_title: "Short-Term Funds Used for Long-Term Purposes", question: "Whether funds raised on short-term basis have been utilised for long-term purposes? If so, disclose amount.", response: "pending", ca_action_required: true  },
+  { clause_no: "3(ix)(e)",  clause_title: "Funds Taken for Subsidiary / Associate",       question: "Whether the company has taken funds from entities to meet obligations of its subsidiaries, associates or JVs? Amount involved?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(ix)(f)",  clause_title: "Undisclosed Sources — Director Loans",         question: "Whether the company has raised loans from directors / related parties to fund subsidiaries without disclosure in financial statements?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(x)(a)",   clause_title: "IPO / FPO Fund Utilisation",                  question: "Whether money raised by IPO or FPO during the year has been applied for the stated purpose? Statement certified by CA?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(x)(b)",   clause_title: "Preferential Allotment / Private Placement",  question: "Whether preferential allotment or private placement of shares / convertible debentures was made? Compliance with Sec 42 & 62?", response: "pending", ca_action_required: false },
+  { clause_no: "3(xi)(a)",  clause_title: "Fraud Reported or Noticed",                    question: "Has any fraud by the company or any fraud on the company been noticed or reported during the year? Amount and nature?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(xi)(b)",  clause_title: "Auditor Report to Central Government",         question: "Whether any report under Sec 143(12) has been filed with the Central Government during the year by the auditor?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(xii)",    clause_title: "Nidhi Company Compliance",                    question: "Whether the company is a Nidhi Company. If yes, compliance with Nidhi Rules 2014 — net owned funds, ratio of deposits etc.?", response: "not_applicable", ca_action_required: false },
+  { clause_no: "3(xiii)",   clause_title: "Related Party Transactions — Sec 177 & 188",  question: "Whether all RPTs with related parties are in compliance with Sec 177 and 188? Properly disclosed in financial statements as required by AS-18 / Ind AS 24?", response: "pending", ca_action_required: true  },
+  { clause_no: "3(xiv)(a)", clause_title: "Internal Audit System",                        question: "Whether the company has an internal audit system commensurate with its size and nature of business?", response: "pending", ca_action_required: false },
+  { clause_no: "3(xiv)(b)", clause_title: "Internal Audit Reports Considered",            question: "Whether the reports of the Internal Auditor for the period under audit have been considered by the statutory auditor?", response: "pending", ca_action_required: false },
+  { clause_no: "3(xv)",     clause_title: "Non-Cash Transactions with Directors",         question: "Whether the company has entered into non-cash transactions with directors or persons connected with directors u/s 192 of Companies Act 2013?", response: "not_applicable", ca_action_required: false },
+];
 
 function CARO2020Tab({ clauses = [] }: { clauses?: CARO2020ClauseUI[] }) {
   const [expandedClause, setExpandedClause] = useState<string | null>(null);
@@ -4423,8 +4460,8 @@ function AgingTab({ mode, invoices = [], purchases = [], bankTxns = [], companyI
   const cid = companyId || "default";
   const today = new Date();
   const RBI_BANK_RATE = 0.0675; // 6.75% current RBI bank rate
-  const MSME_INTEREST_RATE = RBI_BANK_RATE * 3; // 20.25% p.a.
-  const TAX_RATE = 0.312; // 25% + 7% surcharge + 4% cess
+  const MSME_INTEREST_RATE = RBI_BANK_RATE * 3; // 20.25% p.a. per MSMED Act Sec 16
+  const TAX_RATE = 0.312; // 30% base + 4% cess = 31.2% (LLP/Firm/Corp fallback rate for 43B(h) tax add-back estimate)
 
   // Load recorded payments from localStorage
   const agingPayments = useMemo(() => {
@@ -5071,9 +5108,10 @@ export function FinancialStatementsModule({
     };
     const taxRate = 0.25168;
     // PPE timing difference: SLM book dep vs WDV tax dep
-    const bookDep = computedPnL.depreciation_amortisation;
-    const taxDep  = bookDep * 1.4; // Approx WDV is ~40% higher in early years
-    const ppeTempDiff = bookDep - taxDep; // negative = deductible (DTA)
+    // WDV (IT Act Sec 32) is typically higher than SLM in early years → creates DTA
+    const bookDep = computedPnL.depreciation_amortisation || 0;
+    const taxDep  = bookDep > 0 ? bookDep * 1.4 : 0; // Approx: WDV ≈ 40% higher than SLM in early asset life
+    const ppeTempDiff = bookDep - taxDep; // negative = deductible difference → DTA
     const ppeDTA = Math.abs(Math.min(0, ppeTempDiff)) * taxRate;
     const ppeDTL = Math.max(0, ppeTempDiff) * taxRate;
     // Provision timing differences
@@ -5235,7 +5273,7 @@ export function FinancialStatementsModule({
             companyId={cid}
           />}
           {activeTab === "ratios" && <FinancialRatiosTab ratios={computedRatios} />}
-          {activeTab === "caro" && <CARO2020Tab clauses={caro2020 || []} />}
+          {activeTab === "caro" && <CARO2020Tab clauses={caro2020 && caro2020.length > 0 ? caro2020 : DEFAULT_CARO_CLAUSES} />}
         </motion.div>
       </AnimatePresence>
     </div>
